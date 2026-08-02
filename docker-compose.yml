@@ -1,0 +1,126 @@
+services:
+  cowrie:
+    image: cowrie/cowrie:latest
+    container_name: cowrie
+
+    restart: unless-stopped
+
+    ports:
+      - "2222:2222"
+
+    volumes:
+      - cowrie-etc:/cowrie/cowrie-git/etc
+      - cowrie-var:/cowrie/cowrie-git/var
+
+volumes:
+  cowrie-etc:
+  cowrie-var:
+
+--------------------------------------------------------------------
+
+
+Docker Compose Overview
+
+Docker Compose is used to automate the deployment and management of multi-container Docker applications using a single YAML configuration file. In this project, Docker Compose was used to deploy the Cowrie SSH honeypot as a containerized service. It simplifies installation, ensures consistent deployment, and allows the honeypot to be restarted automatically after system reboots or failures.
+
+Service Configuration
+
+The project consists of a single Docker service named cowrie.
+
+services:
+
+This section defines all containers managed by Docker Compose.
+
+Cowrie Service
+cowrie:
+
+Creates a service called cowrie.
+
+Docker automatically manages this service.
+
+Docker Image
+image: cowrie/cowrie:latest
+
+Purpose:
+
+Downloads the latest stable Cowrie image.
+Eliminates the need to manually install Python dependencies.
+Provides a consistent deployment across different systems.
+Container Name
+container_name: cowrie
+
+Assigns a readable name to the running container.
+
+Instead of
+
+docker-cowrie-1
+
+the container appears as
+
+cowrie
+
+making administration easier.
+
+Restart Policy
+restart: unless-stopped
+
+Purpose:
+
+Automatically starts the Cowrie container whenever:
+
+Ubuntu Server reboots.
+Docker service restarts.
+Unexpected container failure occurs.
+
+The container only remains stopped if it is manually stopped by the administrator.
+
+Port Mapping
+ports:
+  - "2222:2222"
+
+Maps:
+
+Host Machine	Docker Container
+Port 2222	Port 2222
+
+Cowrie listens for SSH connections on TCP port 2222.
+
+Example attack:
+
+ssh -p 2222 test@192.168.60.10
+Persistent Storage
+volumes:
+
+Volumes store data permanently outside the container.
+
+Without volumes:
+
+Logs would disappear after deleting the container.
+Configuration changes would be lost.
+Configuration Volume
+cowrie-etc:
+
+Mapped to
+
+/cowrie/cowrie-git/etc
+
+Stores
+
+Cowrie configuration
+User settings
+Honeypot configuration
+Log Volume
+cowrie-var:
+
+Mapped to
+
+/cowrie/cowrie-git/var
+
+Stores
+
+SSH logs
+Session logs
+Generated host keys
+Runtime files
+
+This allows security evidence to remain available even if the container is recreated.
